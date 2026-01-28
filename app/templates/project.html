@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} - Validator AI{% endblock %}
+
+{% block nav_actions %}
+<a href="/projects/{{ project.id }}/pdf"
+    class="px-3 py-1.5 border border-surface-300 text-surface-700 rounded-lg hover:bg-surface-100 text-sm font-medium flex items-center gap-2">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+        </path>
+    </svg>
+    Export PDF
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="/" class="text-primary-600 hover:text-primary-700 text-sm font-medium flex items-center gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        Back to Projects
+    </a>
+</div>
+
+<div class="flex gap-8">
+    <!-- Left: Step Navigation -->
+    <div class="w-72 flex-shrink-0">
+        <div class="bg-white rounded-xl border border-surface-200 p-4 sticky top-24">
+            <h2 class="font-semibold text-surface-900 mb-4">Workflow Steps</h2>
+            <nav class="space-y-1">
+                {% for step in steps %}
+                <a href="/projects/{{ project.id }}/steps/{{ step.code }}" class="flex items-center gap-3 p-3 rounded-lg hover:bg-surface-50 transition-colors
+                          {% if current_step == step.code %}bg-primary-50 border border-primary-200{% endif %}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium
+                                {% if step.status == 'APPROVED' %}bg-green-100 text-green-700
+                                {% elif step.status == 'NOT_STARTED' %}bg-surface-100 text-surface-500
+                                {% else %}bg-primary-100 text-primary-700{% endif %}">
+                        {{ step.code }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium text-surface-800 truncate">{{ step.title }}</div>
+                        <div class="text-xs 
+                                    {% if step.status == 'APPROVED' %}text-green-600
+                                    {% elif step.status == 'NOT_STARTED' %}text-surface-400
+                                    {% elif step.status == 'BLOCKED' %}text-red-600
+                                    {% else %}text-primary-600{% endif %}">
+                            {{ step.status.replace('_', ' ').title() }}
+                        </div>
+                    </div>
+                    {% if step.status == 'APPROVED' %}
+                    <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </nav>
+        </div>
+    </div>
+
+    <!-- Center: Project Overview -->
+    <div class="flex-1">
+        <div class="bg-white rounded-xl border border-surface-200 p-6 mb-6">
+            <h1 class="text-2xl font-bold text-surface-900 mb-2">{{ project.name }}</h1>
+            <p class="text-surface-500 text-sm">
+                Created {{ project.created_at.strftime('%B %d, %Y at %H:%M') }}
+            </p>
+        </div>
+
+        <!-- Progress Overview -->
+        <div class="bg-white rounded-xl border border-surface-200 p-6 mb-6">
+            <h2 class="font-semibold text-surface-900 mb-4">Progress</h2>
+            <div class="flex gap-2 mb-4">
+                {% for step in steps %}
+                <div class="flex-1 h-2 rounded-full 
+                            {% if step.status == 'APPROVED' %}bg-green-500
+                            {% elif step.status == 'NOT_STARTED' %}bg-surface-200
+                            {% else %}bg-primary-300{% endif %}">
+                </div>
+                {% endfor %}
+            </div>
+            <p class="text-sm text-surface-600">
+                {{ steps | selectattr('status', 'equalto', 'APPROVED') | list | length }} of {{ steps | length }} steps
+                completed
+            </p>
+        </div>
+
+        <!-- Quick Start -->
+        <div class="bg-gradient-to-br from-primary-50 to-primary-100 rounded-xl border border-primary-200 p-6">
+            <h2 class="font-semibold text-primary-900 mb-2">Getting Started</h2>
+            <p class="text-primary-700 text-sm mb-4">
+                Work through each step in order. For each step:
+            </p>
+            <ol class="text-sm text-primary-800 space-y-2">
+                <li class="flex items-start gap-2">
+                    <span
+                        class="bg-primary-200 text-primary-700 w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0">1</span>
+                    <span>Fill in the required inputs</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span
+                        class="bg-primary-200 text-primary-700 w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0">2</span>
+                    <span>Click "AI Draft" to generate artifacts</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span
+                        class="bg-primary-200 text-primary-700 w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0">3</span>
+                    <span>Click "AI Critique" to check for issues</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span
+                        class="bg-primary-200 text-primary-700 w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0">4</span>
+                    <span>Resolve any flags and approve the step</span>
+                </li>
+            </ol>
+            <a href="/projects/{{ project.id }}/steps/A"
+                class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium text-sm">
+                Start with Step A
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
